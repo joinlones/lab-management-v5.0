@@ -1,85 +1,117 @@
 package com.example.labmanagement.controller;
 
+import com.example.labmanagement.model.Employee;
 import com.example.labmanagement.model.Experiment;
-import com.example.labmanagement.repo.ExperimentRepo;
-import jakarta.validation.Valid;
+import com.example.labmanagement.model.ExperimentStatus;
+import com.example.labmanagement.repository.EmployeeRepository;
+import com.example.labmanagement.repository.ExperimentRepository;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
+
 @Controller
-@RequestMapping("/experiments")
 public class ExperimentController {
 
-    private final ExperimentRepo repo;
+    private final ExperimentRepository experimentRepository;
+    private final EmployeeRepository employeeRepository;
 
-    // Если нужен выпадающий список статусов — зададим как строки:
-    private static final String[] STATUSES = {
-            "QUEUED", "IN_PROGRESS", "COMPLETED", "FAILED"
-    };
-
-    public ExperimentController(ExperimentRepo repo) {
-        this.repo = repo;
+    public ExperimentController(ExperimentRepository experimentRepository,
+                                EmployeeRepository employeeRepository) {
+        this.experimentRepository = experimentRepository;
+        this.employeeRepository = employeeRepository;
     }
 
-    @GetMapping
+    /* Список */
+    @GetMapping("/experiments")
     public String list(Model model) {
-        model.addAttribute("items", repo.findAll());
-        model.addAttribute("title", "Эксперименты");
-        model.addAttribute("base", "/experiments");
-        return "experiments";
+        model.addAttribute("experiments", experimentRepository.findAll());
+        return "list_experiments";
     }
 
-    @GetMapping("/create")
+    /* Создание — форма */
+    @GetMapping("/experiments/create")
     public String createForm(Model model) {
-        model.addAttribute("item", new Experiment());
-        model.addAttribute("statuses", STATUSES);
+        Experiment exp = new Experiment();
         model.addAttribute("title", "Новый эксперимент");
+        model.addAttribute("experiment", exp);
+        model.addAttribute("employees", employeeRepository.findAll());
+        model.addAttribute("selectedIds", Collections.emptySet()); // важно
         return "form_experiment";
     }
 
-    @PostMapping("/create")
-    public String create(@Valid @ModelAttribute("item") Experiment e,
-                         BindingResult br,
-                         Model model) {
-        if (br.hasErrors()) {
-            model.addAttribute("statuses", STATUSES);
-            model.addAttribute("title", "Новый эксперимент");
-            return "form_experiment";
-        }
-        repo.save(e);
+    /* Создание — сохранение */
+    @PostMapping("/experiments")
+    public String create(@RequestParam String topic,
+                         @RequestParam("date")
+                         @DateTimeFormat(pattern = "dd.MM.yyyy") LocalDate date,
+                         @RequestParam ExperimentStatus status,
+                         @RequestParam(value = "responsibleIds", required = false) List<Long> responsibleIds) {
+
+        Experiment exp = new Experiment();
+        exp.setTopic(topic);
+        exp.setDate(date);
+        exp.setStatus(status);
+
+        List<Employee> selected = responsibleIds == null
+                ? Collections.emptyList()
+                : employeeRepository.findAllById(responsibleIds);
+        exp.setResponsibles(selected);
+
+        experimentRepository.save(exp);
         return "redirect:/experiments";
     }
 
-    @GetMapping("/{id}/edit")
-    public String editForm(@PathVariable("id") Long id, Model model) {
-        Experiment e = repo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Experiment not found: " + id));
-        model.addAttribute("item", e);
-        model.addAttribute("statuses", STATUSES);
+    /* Редактирование — форма */
+    @GetMapping("/experiments/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model) {
+        Experiment exp = experimentRepository.findWithResponsiblesById(id)
+                .orElseThrow(() -> new NoSuchElementException("Experiment not found: " + id));
+
+        Set<Long> selectedIds = exp.getResponsibles().stream()
+                .map(Employee::getId)
+                .collect(Collectors.toSet());
+
         model.addAttribute("title", "Редактирование эксперимента");
+        model.addAttribute("experiment", exp);
+        model.addAttribute("employees", employeeRepository.findAll());
+        model.addAttribute("selectedIds", selectedIds); // вместо .contains(emp) в шаблоне
         return "form_experiment";
     }
 
-    @PostMapping("/{id}/edit")
-    public String update(@PathVariable("id") Long id,
-                         @Valid @ModelAttribute("item") Experiment e,
-                         BindingResult br,
-                         Model model) {
-        if (br.hasErrors()) {
-            model.addAttribute("statuses", STATUSES);
-            model.addAttribute("title", "Редактирование эксперимента");
-            return "form_experiment";
-        }
-        e.setId(id);
-        repo.save(e);
+    /* Редактирование — сохранение */
+    @PostMapping("/experiments/{id}")
+    public String update(@PathVariable Long id,
+                         @RequestParam String topic,
+                         @RequestParam("date")
+                         @DateTimeFormat(pattern = "dd.MM.yyyy") LocalDate date,
+                         @RequestParam ExperimentStatus status,
+                         @RequestParam(value = "responsibleIds", required = false) List<Long> responsibleIds) {
+
+        Experiment exp = experimentRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Experiment not found: " + id));
+
+        exp.setTopic(topic);
+        exp.setDate(date);
+        exp.setStatus(status);
+
+        List<Employee> selected = responsibleIds == null
+                ? Collections.emptyList()
+                : employeeRepository.findAllById(responsibleIds);
+        exp.setResponsibles(selected);
+
+        experimentRepository.save(exp);
         return "redirect:/experiments";
     }
 
-    @PostMapping("/{id}/delete")
-    public String delete(@PathVariable("id") Long id) {
-        repo.deleteById(id);
+    /* Удаление — уже у вас работает, оставляю для полноты */
+    @PostMapping("/experiments/{id}/delete")
+    public String delete(@PathVariable Long id) {
+        experimentRepository.deleteById(id);
         return "redirect:/experiments";
     }
 }

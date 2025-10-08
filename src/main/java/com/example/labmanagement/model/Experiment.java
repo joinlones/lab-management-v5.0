@@ -1,26 +1,87 @@
 package com.example.labmanagement.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Experiment {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @NotBlank
-    private String title;
-    private String status;
 
-    public Experiment() {}
-    public Experiment(String title, String status) {
-        this.title = title;
+    public enum Status {
+        QUEUED, IN_PROGRESS, COMPLETED, FAILED
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Status status = Status.QUEUED;
+
+    private LocalDate date;
+
+    @ManyToMany
+    @JoinTable(
+            name = "experiment_responsible",
+            joinColumns = @JoinColumn(name = "experiment_id"),
+            inverseJoinColumns = @JoinColumn(name = "employee_id")
+    )
+    private List<Employee> responsibles = new ArrayList<>();
+
+    @ManyToOne
+    private Project project;
+
+    /** Пустой конструктор обязателен для JPA */
+    public Experiment() { }
+
+    /** Удобный конструктор для сидирования */
+    public Experiment(String name, Status status) {
+        this.name = name;
         this.status = status;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    // ===== getters / setters =====
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public List<Employee> getResponsibles() {
+        return responsibles;
+    }
+    public void setResponsibles(List<Employee> responsibles) {
+        this.responsibles = responsibles;
+    }
+
+    public Project getProject() {
+        return project;
+    }
+    public void setProject(Project project) {
+        this.project = project;
+    }
 }
