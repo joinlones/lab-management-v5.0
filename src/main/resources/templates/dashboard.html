@@ -1,0 +1,38 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru"
+      th:replace="~{_layout :: page('Панель управления', ~{::section})}">
+<section>
+    <h3 class="mb-4">Панель управления</h3>
+
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">👨‍🔬 Эксперименты — <span th:text="${experimentsCount}">0</span></h5>
+                    <a href="/experiments" class="btn btn-primary">Перейти ➜</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">📂 Проекты — <span th:text="${projectsCount}">0</span></h5>
+                    <a href="/projects" class="btn btn-primary">Перейти ➜</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">🧑‍💼 Сотрудники — <span th:text="${employeesCount}">0</span></h5>
+                    <a href="/employees" class="btn btn-primary">Перейти ➜</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-muted mt-4">
+        Вы вошли как: <strong th:text="${role ?: 'UNKNOWN'}">ROLE</strong>
+    </p>
+</section>
+</html>

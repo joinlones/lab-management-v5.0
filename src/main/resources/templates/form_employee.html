@@ -1,0 +1,37 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<th:block th:replace="~{_layout :: page(${title}, ~{::section})}">
+    <section>
+        <h4 class="mb-3" th:text="${title}">Сотрудник</h4>
+
+        <!-- action и base пробрасываются из контроллера -->
+        <form th:action="@{${action}}" th:object="${item}" method="post" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">ФИО</label>
+                <input class="form-control" th:field="*{fullName}" required />
+                <div class="text-danger small" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Должность</label>
+                <input class="form-control" th:field="*{position}" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Роль</label>
+                <select class="form-select" th:field="*{role}">
+                    <option th:value="${null}">—</option>
+                    <option value="ADMIN">ADMIN</option>
+                    <option value="LEAD">LEAD</option>
+                    <option value="RESEARCHER">RESEARCHER</option>
+                </select>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+                <a class="btn btn-secondary" th:href="@{${base}}">Отмена</a>
+            </div>
+        </form>
+    </section>
+</th:block>
+</html>

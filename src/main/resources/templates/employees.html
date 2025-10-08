@@ -1,0 +1,34 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<th:block th:replace="~{_layout :: page(${title}, ~{::section})}">
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="mb-0" th:text="${title}">Сотрудники</h3>
+            <a class="btn btn-primary btn-sm" th:href="@{${base} + '/create'}">Добавить</a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+            <div class="col" th:each="e : ${items}">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${e.fullName}">Иван Иванов</h5>
+                        <p class="card-text text-muted mb-2">
+                            Должность: <span th:text="${e.position != null ? e.position : '—'}">—</span><br>
+                            Роль: <span th:text="${e.role != null ? e.role : '—'}">—</span>
+                        </p>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-primary"
+                               th:href="@{${base} + '/' + ${e.id} + '/edit'}">Редактировать</a>
+                            <form th:action="@{${base} + '/' + ${e.id} + '/delete'}" method="post" class="m-0 p-0">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col text-muted" th:if="${#lists.isEmpty(items)}">Никого нет</div>
+        </div>
+    </section>
+</th:block>
+</html>

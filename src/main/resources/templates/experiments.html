@@ -1,0 +1,40 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<th:block th:replace="~{_layout :: page(${title}, ~{::section})}">
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="mb-0" th:text="${title}">Эксперименты</h3>
+            <a class="btn btn-primary btn-sm" th:href="@{${base} + '/create'}">Добавить</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(items)}" class="text-muted">Нет данных</div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(items)}">
+            <table class="table table-sm align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Статус</th>
+                    <th class="text-end">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="exp : ${items}">
+                    <td th:text="${exp.id}">1</td>
+                    <td th:text="${exp.title}">Название</td>
+                    <td th:text="${exp.status != null ? exp.status : '—'}">—</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary me-1"
+                           th:href="@{${base} + '/' + ${exp.id} + '/edit'}">Редактировать</a>
+                        <form th:action="@{${base} + '/' + ${exp.id} + '/delete'}" method="post" class="d-inline m-0 p-0">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</th:block>
+</html>

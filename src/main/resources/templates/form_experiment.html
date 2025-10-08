@@ -1,0 +1,31 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<th:block th:replace="~{_layout :: page(${title}, ~{::section})}">
+    <section>
+        <h3 class="mb-3" th:text="${title}">Эксперимент</h3>
+
+        <form th:object="${item}"
+              th:action="${item.id} != null ? @{/experiments/{id}/edit(id=${item.id})} : @{/experiments/create}"
+              method="post" class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Название</label>
+                <input class="form-control" type="text" th:field="*{title}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Статус</label>
+                <!-- Выпадающий список, строится из model['statuses']; если не хотите список — замените на <input th:field="*{status}"> -->
+                <select class="form-select" th:field="*{status}">
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                </select>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a th:href="@{'/experiments'}" class="btn btn-secondary ms-2">Отмена</a>
+            </div>
+        </form>
+    </section>
+</th:block>
+</html>

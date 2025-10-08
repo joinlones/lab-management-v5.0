@@ -1,0 +1,41 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<!-- Вкладываем раздел в макет -->
+<th:block th:replace="_layout :: page(${title}, ~{::section})">
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 th:text="${title}">Список</h4>
+
+            <!-- Больше НЕ используем #httpServletRequest -->
+            <a th:href="@{|${base}/create|}" class="btn btn-primary">Добавить</a>
+        </div>
+
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название/Имя</th>
+                <th>Описание/Должность</th>
+                <th class="text-end">Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="it : ${items}">
+                <td th:text="${it.id}">1</td>
+
+                <!-- Поддерживаем три типа сущностей -->
+                <td th:text="${it.name != null ? it.name : (it.title != null ? it.title : it.fullName)}">Название</td>
+                <td th:text="${it.description != null ? it.description : (it.status != null ? it.status : it.position)}">Описание</td>
+
+                <td class="text-end">
+                    <a th:href="@{|${base}/${it.id}/edit|}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+                    <form th:action="@{|${base}/${it.id}/delete|}" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Удалить?')">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</th:block>
+</html>

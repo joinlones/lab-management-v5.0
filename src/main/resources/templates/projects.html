@@ -1,0 +1,39 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<th:block th:replace="~{_layout :: page(${title}, ~{::section})}">
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="mb-0" th:text="${title}">Проекты</h3>
+            <a class="btn btn-primary btn-sm" th:href="@{'/projects/create'}">Добавить</a>
+        </div>
+
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название/Имя</th>
+                <th>Описание/Должность</th>
+                <th class="text-end">Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${items}">
+                <td th:text="${p.id}">1</td>
+                <td th:text="${p.name}">Lab ERP</td>
+                <td th:text="${p.description}">Учёт реактивов</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary me-2"
+                       th:href="@{'/projects/' + ${p.id} + '/edit'}">Редактировать</a>
+                    <form th:action="@{'/projects/' + ${p.id} + '/delete'}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(items)}">
+                <td colspan="4" class="text-muted">Пока нет проектов</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</th:block>
+</html>
