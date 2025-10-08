@@ -1,17 +1,21 @@
 package com.example.labmanagement.repo;
 
 import com.example.labmanagement.model.Experiment;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ExperimentRepo extends JpaRepository<Experiment, Long> {
 
-    // Грузим ответственных сразу (fetch) и сортируем по дате, затем по id
-    @Query("select distinct e " +
-            "from Experiment e " +
-            "left join fetch e.responsibles r " +
-            "order by e.date desc, e.id desc")
-    List<Experiment> findAllWithResponsibles();
+    /** Подгружаем responsibles для списка */
+    @Override
+    @EntityGraph(attributePaths = "responsibles")
+    List<Experiment> findAll();
+
+    /** Подгружаем responsibles для формы редактирования */
+    @Override
+    @EntityGraph(attributePaths = "responsibles")
+    Optional<Experiment> findById(Long id);
 }

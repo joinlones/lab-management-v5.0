@@ -1,14 +1,7 @@
-package com.example.labmanagement.repository;
+package com.example.labmanagement.repo;
 
-import com.example.labmanagement.model.Experiment;
-import org.springframework.data.jpa.repository.EntityGraph;
+import com.example.labmanagement.model.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Optional;
-
-public interface ExperimentRepository extends JpaRepository<Experiment, Long> {
-
-    // Для страницы редактирования подгружаем связку responsibles
-    @EntityGraph(attributePaths = "responsibles")
-    Optional<Experiment> findWithResponsiblesById(Long id);
+public interface EmployeeRepo extends JpaRepository<Employee, Long> {
 }

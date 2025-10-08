@@ -1,6 +1,8 @@
 package com.example.labmanagement.model;
 
 import jakarta.persistence.*;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +25,7 @@ public class Experiment {
     @Column(nullable = false)
     private Status status = Status.QUEUED;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate date;
 
     @ManyToMany
@@ -36,10 +39,8 @@ public class Experiment {
     @ManyToOne
     private Project project;
 
-    /** Пустой конструктор обязателен для JPA */
     public Experiment() { }
 
-    /** Удобный конструктор для сидирования */
     public Experiment(String name, Status status) {
         this.name = name;
         this.status = status;

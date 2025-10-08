@@ -10,12 +10,13 @@ import java.util.Optional;
 
 public interface ProjectRepo extends JpaRepository<Project, Long> {
 
-    // Для страницы списка: сразу тянем участников
-    @EntityGraph(attributePaths = "participants")
+    // Список проектов вместе с участниками
+    @EntityGraph(attributePaths = {"participants"})
     @Query("select p from Project p")
     List<Project> findAllWithParticipants();
 
-    // Для изменения состава участников: грузим проект вместе с участниками
-    @EntityGraph(attributePaths = "participants")
-    Optional<Project> findWithParticipantsById(Long id);
+    // Один проект вместе с участниками (для формы редактирования)
+    @EntityGraph(attributePaths = {"participants"})
+    @Query("select p from Project p where p.id = :id")
+    Optional<Project> findByIdWithParticipants(Long id);
 }

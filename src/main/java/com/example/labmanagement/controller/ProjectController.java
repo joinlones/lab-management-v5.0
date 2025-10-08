@@ -1,8 +1,6 @@
 package com.example.labmanagement.controller;
 
-import com.example.labmanagement.model.Employee;
 import com.example.labmanagement.model.Project;
-import com.example.labmanagement.model.Role;
 import com.example.labmanagement.repo.EmployeeRepo;
 import com.example.labmanagement.repo.ProjectRepo;
 import jakarta.validation.Valid;
@@ -25,10 +23,12 @@ public class ProjectController {
 
     @GetMapping
     public String list(Model model) {
+        // findAllWithParticipants() подгружает участников (см. ProjectRepo ниже)
         model.addAttribute("items", repo.findAllWithParticipants());
         model.addAttribute("title", "Проекты");
         model.addAttribute("base", "/projects");
-        model.addAttribute("researchers", employeeRepo.findByRole(Role.RESEARCHER));
+        // Раньше пытались employeeRepo.findByRole(...), но у Employee нет поля role → берём всех
+        model.addAttribute("researchers", employeeRepo.findAll());
         return "projects";
     }
 
@@ -36,6 +36,8 @@ public class ProjectController {
     public String createForm(Model model) {
         model.addAttribute("item", new Project());
         model.addAttribute("title", "Новый проект");
+        // список сотрудников для выбора участников
+        model.addAttribute("researchers", employeeRepo.findAll());
         return "form_project";
     }
 
@@ -48,59 +50,37 @@ public class ProjectController {
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable("id") Long id, Model model) {
-        Project p = repo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Project not found: " + id));
+        Project p = repo.findByIdWithParticipants(id)
+                .orElseThrow(() -> new IllegalArgumentException("Project not found: " + id));
         model.addAttribute("item", p);
         model.addAttribute("title", "Редактирование проекта");
+        model.addAttribute("researchers", employeeRepo.findAll());
         return "form_project";
     }
 
     @PostMapping("/{id}/edit")
     public String update(@PathVariable("id") Long id,
-                         @Valid @ModelAttribute("item") Project p,
+                         @Valid @ModelAttribute("item") Project form,
                          BindingResult br) {
         if (br.hasErrors()) return "form_project";
-        p.setId(id);
-        repo.save(p);
+
+        Project stored = repo.findByIdWithParticipants(id)
+                .orElseThrow(() -> new IllegalArgumentException("Project not found: " + id));
+
+        stored.setName(form.getName());
+        stored.setDescription(form.getDescription());
+        stored.setStartDate(form.getStartDate());
+        stored.setEndDate(form.getEndDate());
+        // если у Project есть ManyToMany participants — скопируй из формы:
+        stored.setParticipants(form.getParticipants());
+
+        repo.save(stored);
         return "redirect:/projects";
     }
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable("id") Long id) {
         repo.deleteById(id);
-        return "redirect:/projects";
-    }
-
-    // Назначить RESEARCHER на проект (ADMIN/LEAD)
-    @PostMapping("/{id}/assign")
-    public String assignResearcher(@PathVariable("id") Long id,
-                                   @RequestParam("researcherId") Long researcherId) {
-
-        Project p = repo.findWithParticipantsById(id)
-                .orElseThrow(() -> new RuntimeException("Project not found: " + id));
-
-        Employee e = employeeRepo.findById(researcherId)
-                .orElseThrow(() -> new RuntimeException("Employee not found: " + researcherId));
-
-        if (e.getRole() != Role.RESEARCHER) {
-            throw new IllegalArgumentException("Можно назначать только сотрудников с ролью RESEARCHER");
-        }
-
-        p.getParticipants().add(e);
-        repo.save(p); // <— Вариант А: явно сохраняем
-        return "redirect:/projects";
-    }
-
-    // Снять участника с проекта (ADMIN/LEAD)
-    @PostMapping("/{id}/participants/{employeeId}/remove")
-    public String removeResearcher(@PathVariable("id") Long id,
-                                   @PathVariable("employeeId") Long employeeId) {
-
-        Project p = repo.findWithParticipantsById(id)
-                .orElseThrow(() -> new RuntimeException("Project not found: " + id));
-
-        p.getParticipants().removeIf(emp -> emp.getId().equals(employeeId));
-        repo.save(p); // <— сохраняем изменение состава
         return "redirect:/projects";
     }
 }

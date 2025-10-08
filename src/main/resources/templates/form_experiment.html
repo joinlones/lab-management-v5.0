@@ -1,53 +1,63 @@
 <!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org"
-      th:replace="_layout :: page(${title} ?: 'Эксперимент', ~{::section})">
-
+      th:replace="~{_layout :: page(${title} ?: 'Эксперимент', ~{::section})}">
+<head>
+    <meta charset="utf-8">
+    <title>Эксперимент</title>
+</head>
+<body>
 <section>
-    <form th:action="${experiment.id} != null ? @{'/experiments/' + ${experiment.id}} : @{/experiments}"
-          method="post" class="row g-3">
-        <div th:if="${experiment.id != null}">
-            <!-- для POST /experiments/{id} -->
-        </div>
+    <h2 class="h4 mb-3" th:text="${title} ?: 'Эксперимент'">Эксперимент</h2>
 
-        <div class="col-md-6">
+    <form class="row g-3"
+          th:object="${item}"
+          th:action="${(item != null and item.id != null) ? '/experiments/' + item.id + '/edit' : '/experiments/create'}"
+          method="post">
+
+        <!-- Тема -->
+        <div class="col-12">
             <label class="form-label">Тема</label>
-            <input type="text" name="topic" class="form-control"
-                   th:value="${experiment.topic}" placeholder="Например: PCR run #3" required>
+            <input type="text" class="form-control"
+                   placeholder="Например: PCR run #3"
+                   th:field="*{name}" required>
         </div>
 
-        <div class="col-md-3">
+        <!-- Дата проведения -->
+        <div class="col-md-4">
             <label class="form-label">Дата проведения</label>
-            <input type="text" name="date" class="form-control"
-                   placeholder="дд.мм.гггг"
-                   th:value="${#temporals.format(experiment.date, 'dd.MM.yyyy')}">
+            <input type="date" class="form-control" th:field="*{date}">
         </div>
 
-        <div class="col-md-3">
+        <!-- Статус -->
+        <div class="col-md-4">
             <label class="form-label">Статус</label>
-            <select name="status" class="form-select">
-                <option th:each="st : ${T(com.example.labmanagement.model.ExperimentStatus).values()}"
-                        th:value="${st}" th:text="${st}"
-                        th:selected="${experiment.status} == ${st}"></option>
+            <select class="form-select" th:field="*{status}">
+                <option th:each="s : ${statuses}"
+                        th:value="${s}"
+                        th:text="${s}">QUEUED</option>
             </select>
         </div>
 
+        <!-- Ответственные -->
         <div class="col-12">
             <label class="form-label">Ответственные лица</label>
-            <select name="responsibleIds" multiple class="form-select" size="10">
-                <option th:each="emp : ${employees}"
-                        th:value="${emp.id}"
-                        th:text="${emp.fullName != null ? emp.fullName : (emp.lastName + ' ' + emp.firstName)}"
-                        th:selected="${selectedIds.contains(emp.id)}">
+            <!-- Отправляем список id, а не объекты -->
+            <select class="form-select" multiple size="10" name="responsibleIds"
+                    th:id="${#ids.next('responsibleIds')}">
+                <option th:each="e : ${employees}"
+                        th:value="${e.id}"
+                        th:text="${e.fullName}"
+                        th:selected="${item != null and item.responsibles != null and item.responsibles.contains(e)}">
                 </option>
             </select>
             <div class="form-text">Зажми Ctrl/⌘ для выбора нескольких.</div>
         </div>
 
         <div class="col-12">
-            <button class="btn btn-primary" type="submit">Сохранить</button>
-            <a class="btn btn-outline-secondary" th:href="@{/experiments}">Отмена</a>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a href="/experiments" class="btn btn-outline-secondary ms-2">Отмена</a>
         </div>
     </form>
 </section>
-
+</body>
 </html>
