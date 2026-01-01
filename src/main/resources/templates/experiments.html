@@ -10,8 +10,17 @@
 <section>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="mb-0">Эксперименты</h3>
-        <a class="btn btn-primary" th:href="@{/experiments/create}"
-           sec:authorize="hasAnyRole('RESEARCHER','ADMIN')">Добавить</a>
+
+        <!-- Кнопки управления (не печатаются) -->
+        <div class="d-flex gap-2 no-print">
+            <a class="btn btn-primary"
+               th:href="@{/experiments/create}"
+               sec:authorize="hasAnyRole('RESEARCHER','ADMIN')">Добавить</a>
+
+            <a class="btn btn-outline-secondary"
+               th:href="@{/experiments(print=1)}"
+               target="_blank">Печать</a>
+        </div>
     </div>
 
     <div class="table-responsive">
@@ -22,7 +31,7 @@
                 <th>Дата проведения</th>
                 <th>Ответственные лица</th>
                 <th>Статус</th>
-                <th class="text-end">Действия</th>
+                <th class="text-end no-print">Действия</th>
             </tr>
             </thead>
             <tbody>
@@ -35,7 +44,9 @@
                           th:text="${#strings.listJoin(e.responsibles.![fullName], ', ')}">Имена</span>
                 </td>
                 <td th:text="${e.status}">STATUS</td>
-                <td class="text-end">
+
+                <!-- Колонка действий (не печатается) -->
+                <td class="text-end no-print">
                     <a class="btn btn-sm btn-outline-primary me-2"
                        th:href="@{|/experiments/${e.id}/edit|}"
                        sec:authorize="hasAnyRole('RESEARCHER','ADMIN')">Редактировать</a>

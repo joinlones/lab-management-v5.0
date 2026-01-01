@@ -4,30 +4,65 @@
     <section>
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h3 class="mb-0" th:text="${title}">Сотрудники</h3>
-            <a class="btn btn-primary btn-sm" th:href="@{${base} + '/create'}">Добавить</a>
+
+            <!-- Кнопки управления (не печатаются) -->
+            <div class="d-flex gap-2 no-print">
+                <a class="btn btn-primary btn-sm" th:href="@{${base} + '/create'}">Добавить</a>
+                <a class="btn btn-outline-secondary btn-sm"
+                   th:href="@{${base}(print=1)}"
+                   target="_blank">Печать</a>
+            </div>
         </div>
 
-        <div class="row row-cols-1 row-cols-md-2 g-3">
-            <div class="col" th:each="e : ${items}">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title" th:text="${e.fullName}">Иван Иванов</h5>
-                        <p class="card-text text-muted mb-2">
-                            Должность: <span th:text="${e.position != null ? e.position : '—'}">—</span><br>
-                            Роль: <span th:text="${e.role != null ? e.role : '—'}">—</span>
-                        </p>
-                        <div class="d-flex gap-2">
-                            <a class="btn btn-sm btn-outline-primary"
-                               th:href="@{${base} + '/' + ${e.id} + '/edit'}">Редактировать</a>
-                            <form th:action="@{${base} + '/' + ${e.id} + '/delete'}" method="post" class="m-0 p-0">
-                                <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
-                            </form>
+        <!-- Обычный режим: карточки -->
+        <div th:if="${param.print == null}">
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                <div class="col" th:each="e : ${items}">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="${e.fullName}">Иван Иванов</h5>
+                            <p class="card-text text-muted mb-2">
+                                Должность: <span th:text="${e.position != null ? e.position : '—'}">—</span><br>
+                                Роль: <span th:text="${e.role != null ? e.role : '—'}">—</span>
+                            </p>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   th:href="@{${base} + '/' + ${e.id} + '/edit'}">Редактировать</a>
+                                <form th:action="@{${base} + '/' + ${e.id} + '/delete'}" method="post" class="m-0 p-0">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="col text-muted" th:if="${#lists.isEmpty(items)}">Никого нет</div>
+                <div class="col text-muted" th:if="${#lists.isEmpty(items)}">Никого нет</div>
+            </div>
+        </div>
+
+        <!-- Режим печати: таблица -->
+        <div th:if="${param.print != null}">
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Должность</th>
+                        <th>Роль</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${items}">
+                        <td th:text="${e.fullName}">Иван Иванов</td>
+                        <td th:text="${e.position != null ? e.position : '—'}">—</td>
+                        <td th:text="${e.role != null ? e.role : '—'}">—</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(items)}">
+                        <td colspan="3" class="text-muted">Никого нет</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </section>
 </th:block>
